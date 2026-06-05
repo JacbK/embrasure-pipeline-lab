@@ -1,0 +1,26 @@
+version: 2
+
+sources:
+  - name: tlc_raw
+    database: "{{ env_var('DATABRICKS_CATALOG', 'main') }}"
+    schema: "{{ env_var('RAW_SCHEMA', 'embrasure_lab_raw') }}"
+    description: Raw NYC TLC data loaded into Unity Catalog Delta tables.
+    tables:
+      - name: yellow_trips
+        description: Yellow taxi trip records from NYC TLC parquet files.
+        columns:
+          - name: tpep_pickup_datetime
+            tests: [not_null]
+          - name: tpep_dropoff_datetime
+            tests: [not_null]
+          - name: PULocationID
+            tests: [not_null]
+          - name: DOLocationID
+            tests: [not_null]
+      - name: taxi_zones
+        description: TLC zone lookup table.
+        columns:
+          - name: LocationID
+            tests:
+              - not_null
+              - unique

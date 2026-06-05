@@ -1,0 +1,27 @@
+selectors:
+  - name: quick
+    description: Small compile/test path for editor feedback.
+    definition:
+      union:
+        - method: path
+          value: models/staging
+        - method: path
+          value: models/intermediate/int_trip_enriched.sql
+  - name: core
+    description: Core staging and intermediate transformations.
+    definition:
+      union:
+        - method: path
+          value: models/staging
+        - method: path
+          value: models/intermediate
+  - name: marts
+    description: All mart tables used by Embrasure metric pipelines.
+    definition:
+      method: path
+      value: models/marts
+  - name: stress
+    description: Full graph for heavier Databricks validation.
+    definition:
+      method: fqn
+      value: "*"

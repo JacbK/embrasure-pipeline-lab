@@ -1,0 +1,56 @@
+version: 2
+
+models:
+  - name: mart_hourly_revenue
+    description: Hourly revenue and trip metrics by borough and payment type. Primary source for scheduled metric pipeline tests.
+    columns:
+      - name: pickup_hour
+        tests: [not_null]
+      - name: pickup_borough
+        tests: [not_null]
+      - name: trip_count
+        tests: [not_null]
+      - name: total_revenue
+        tests: [not_null]
+  - name: mart_borough_demand
+    description: Demand trend mart with rolling 24-hour baselines.
+    columns:
+      - name: pickup_hour
+        tests: [not_null]
+      - name: pickup_borough
+        tests: [not_null]
+  - name: mart_airport_corridors
+    description: Corridor metrics for JFK and LaGuardia pickup/dropoff flows.
+    columns:
+      - name: zone_pair
+        tests:
+          - not_null
+          - unique
+      - name: airport_trip_count
+        tests: [not_null]
+  - name: mart_fare_anomaly_summary
+    description: Daily anomaly rates by pickup/dropoff borough.
+    columns:
+      - name: pickup_date
+        tests: [not_null]
+      - name: high_fare_outlier_rate
+        tests: [not_null]
+  - name: mart_tip_behavior
+    description: Tipping behavior mart by day, borough, and payment type.
+    columns:
+      - name: pickup_date
+        tests: [not_null]
+      - name: tip_behavior_flag
+        tests:
+          - accepted_values:
+              arguments:
+                values: ['low_card_tip_incidence', 'high_tip_ratio', 'normal']
+  - name: mart_operational_kpis
+    description: Daily operational KPI table for high-level dashboard smoke checks.
+    columns:
+      - name: service_date
+        tests:
+          - not_null
+          - unique
+      - name: trip_count
+        tests: [not_null]

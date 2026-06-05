@@ -1,0 +1,32 @@
+version: 2
+
+models:
+  - name: stg_taxi_zones
+    description: Clean zone lookup keyed by TLC location id.
+    columns:
+      - name: location_id
+        tests:
+          - not_null
+          - unique
+      - name: borough
+        tests:
+          - not_null
+  - name: stg_yellow_trips
+    description: Typed yellow taxi trips with validity flags and normalized payment labels.
+    columns:
+      - name: pickup_at
+        tests: [not_null]
+      - name: dropoff_at
+        tests: [not_null]
+      - name: pickup_location_id
+        tests:
+          - relationships:
+              arguments:
+                to: ref('stg_taxi_zones')
+                field: location_id
+      - name: dropoff_location_id
+        tests:
+          - relationships:
+              arguments:
+                to: ref('stg_taxi_zones')
+                field: location_id

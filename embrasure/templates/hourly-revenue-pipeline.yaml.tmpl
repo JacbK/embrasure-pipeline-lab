@@ -1,0 +1,33 @@
+apiVersion: embrasure.dev/v1
+kind: ScheduledMetricPipeline
+metadata:
+  name: databricks-hourly-taxi-revenue
+  description: Publish hourly taxi revenue metrics from the Databricks dbt mart.
+workspace:
+  id: {{EMBRASURE_WORKSPACE_ID}}
+connector:
+  id: {{EMBRASURE_CONNECTOR_ID}}
+schedule: hourly
+timezone: UTC
+context:
+  tables:
+    - refId: {{EMBRASURE_CONNECTOR_ID}}::{{DATABRICKS_CATALOG}}.{{DBT_SCHEMA}}.mart_hourly_revenue
+      label: Hourly taxi revenue mart
+      metadata:
+        catalog: {{DATABRICKS_CATALOG}}
+        schema: {{DBT_SCHEMA}}
+        table: mart_hourly_revenue
+pipeline:
+  prompt: Track hourly taxi revenue, trip count, and revenue per mile by pickup borough.
+  sourceSql: |
+    select
+      pickup_hour as bucket_start,
+      pickup_borough,
+      sum(total_revenue) as total_revenue,
+      sum(trip_count) as trip_count,
+      avg(revenue_per_mile) as revenue_per_mile
+    from {{DATABRICKS_CATALOG}}.{{DBT_SCHEMA}}.mart_hourly_revenue
+    group by pickup_hour, pickup_borough
+    order by pickup_hour desc, pickup_borough
+output:
+  dashboard: true

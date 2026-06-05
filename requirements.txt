@@ -1,0 +1,4 @@
+dbt-core==1.10.22
+dbt-postgres==1.10.0
+python-dotenv>=1.0,<2
+requests>=2.32,<3

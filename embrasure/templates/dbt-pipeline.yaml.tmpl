@@ -1,0 +1,38 @@
+apiVersion: embrasure.dev/v1
+kind: DbtPipeline
+metadata:
+  name: databricks-tlc-dbt-lab
+  description: Build and harden Databricks dbt marts for NYC TLC taxi analytics.
+workspace:
+  id: {{EMBRASURE_WORKSPACE_ID}}
+connector:
+  id: {{EMBRASURE_CONNECTOR_ID}}
+project:
+{{PROJECT_ID_BLOCK}}
+  repositoryUrl: {{GITHUB_REPOSITORY_URL}}
+  branch: {{GITHUB_BRANCH}}
+  provider: github
+  useConnector: true
+context:
+  tables:
+    - refId: {{EMBRASURE_CONNECTOR_ID}}::{{DATABRICKS_CATALOG}}.{{RAW_SCHEMA}}.yellow_trips
+      label: Raw yellow taxi trips
+      metadata:
+        catalog: {{DATABRICKS_CATALOG}}
+        schema: {{RAW_SCHEMA}}
+        table: yellow_trips
+    - refId: {{EMBRASURE_CONNECTOR_ID}}::{{DATABRICKS_CATALOG}}.{{RAW_SCHEMA}}.taxi_zones
+      label: Raw taxi zones
+      metadata:
+        catalog: {{DATABRICKS_CATALOG}}
+        schema: {{RAW_SCHEMA}}
+        table: taxi_zones
+dbt:
+  includeSampleData: true
+  prompt: >
+    Review this Databricks dbt project and improve the TLC taxi pipeline.
+    Focus on the mart layer, anomaly logic, tests, and source documentation.
+    Keep it SQL-only and compatible with Databricks SQL warehouse execution.
+output:
+  openPullRequest: true
+  dashboard: false

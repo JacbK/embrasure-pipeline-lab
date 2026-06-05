@@ -1,0 +1,24 @@
+name: embrasure_pipeline_lab
+version: 1.0.0
+config-version: 2
+profile: embrasure_pipeline_lab
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+
+target-path: target
+clean-targets: ["target", "logs", "dbt_packages"]
+
+vars:
+  airport_location_ids: [132, 138]
+  anomaly_min_trip_count: 25
+
+models:
+  embrasure_pipeline_lab:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: table
+    marts:
+      +materialized: table

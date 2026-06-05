@@ -1,0 +1,28 @@
+version: 2
+
+models:
+  - name: int_trip_enriched
+    description: Valid trips enriched with pickup and dropoff zone attributes.
+    columns:
+      - name: pickup_hour
+        tests: [not_null]
+      - name: zone_pair
+        tests: [not_null]
+  - name: int_hourly_zone_demand
+    description: Hourly demand by pickup zone and payment type.
+    columns:
+      - name: pickup_hour
+        tests: [not_null]
+      - name: trip_count
+        tests: [not_null]
+  - name: int_zone_pair_corridors
+    description: Zone-pair corridor rollups used for route performance and airport analysis.
+    columns:
+      - name: zone_pair
+        tests:
+          - not_null
+          - unique
+  - name: int_tip_behavior
+    description: Daily tipping behavior by borough and payment type.
+  - name: int_fare_anomaly_features
+    description: Trip-level anomaly features for fare and speed outliers.

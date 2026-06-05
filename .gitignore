@@ -1,0 +1,14 @@
+.DS_Store
+.env
+.env.local
+.user.yml
+.generated/
+.venv/
+__pycache__/
+*.pyc
+data/raw/*
+!data/raw/.gitkeep
+logs/
+target/
+dbt_packages/
+package-lock.json

@@ -1,0 +1,33 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  offline:
+    runs-on: ubuntu-latest
+    env:
+      DATABRICKS_SERVER_HOSTNAME: dbc-example.cloud.databricks.com
+      DATABRICKS_HTTP_PATH: /sql/1.0/warehouses/example
+      DATABRICKS_TOKEN: dapi-example
+      DATABRICKS_CATALOG: main
+      RAW_SCHEMA: embrasure_lab_raw
+      DBT_SCHEMA: embrasure_lab_dbt
+      EMBRASURE_WORKSPACE_ID: ws_ci
+      EMBRASURE_CONNECTOR_ID: conn_ci
+      GITHUB_REPOSITORY_URL: https://github.com/JacbK/embrasure-pipeline-lab
+      GITHUB_BRANCH: main
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: make bootstrap
+      - run: make dbt-parse
+      - run: make dbt-compile
+      - run: cp .env.example .env
+      - run: node scripts/render-embrasure-yaml.mjs

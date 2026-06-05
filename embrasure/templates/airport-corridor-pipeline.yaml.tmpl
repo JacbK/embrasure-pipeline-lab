@@ -1,0 +1,33 @@
+apiVersion: embrasure.dev/v1
+kind: ScheduledMetricPipeline
+metadata:
+  name: databricks-airport-corridor-health
+  description: Publish Databricks airport corridor health metrics from dbt marts.
+workspace:
+  id: {{EMBRASURE_WORKSPACE_ID}}
+connector:
+  id: {{EMBRASURE_CONNECTOR_ID}}
+schedule: daily
+timezone: UTC
+context:
+  tables:
+    - refId: {{EMBRASURE_CONNECTOR_ID}}::{{DATABRICKS_CATALOG}}.{{DBT_SCHEMA}}.mart_airport_corridors
+      label: Airport corridor mart
+      metadata:
+        catalog: {{DATABRICKS_CATALOG}}
+        schema: {{DBT_SCHEMA}}
+        table: mart_airport_corridors
+pipeline:
+  prompt: Track airport corridor revenue, trip count, and average fare per mile.
+  sourceSql: |
+    select
+      current_timestamp() as bucket_start,
+      concat(pickup_borough, ' -> ', dropoff_borough) as borough_flow,
+      sum(total_revenue) as total_revenue,
+      sum(trip_count) as trip_count,
+      avg(avg_dollars_per_mile) as avg_dollars_per_mile
+    from {{DATABRICKS_CATALOG}}.{{DBT_SCHEMA}}.mart_airport_corridors
+    group by concat(pickup_borough, ' -> ', dropoff_borough)
+    order by total_revenue desc
+output:
+  dashboard: true
